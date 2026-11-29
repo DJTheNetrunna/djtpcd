@@ -9,8 +9,23 @@
 <meta property="og:description" content="Compare repair tools, Raspberry Pi and M5Stack boards, R36S handhelds, Arcade1Up cabinets, VR headsets and USB gear. Read fit checks before buying.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://djthepcdude.com/pages/store.html">
+<style>
+.store-search-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem; margin:.5rem 0 }
+.store-search-controls input { flex:1 1 16rem; min-width:0; min-height:44px; padding:.55rem .7rem; font:inherit; border:1px solid #687e80; border-radius:.35rem }
+.store-search-controls [hidden], .department[hidden], .product[hidden] { display:none }
+</style>
 </head>
 <body><a class="skip" href="#main">Skip to content</a><header class="shop-header"><div class="shell"><a class="brand" href="/"><img src="/assets/images/djpcd-logo.svg" alt="" width="44" height="44">DJ The PC Dude</a><nav aria-label="Shop navigation"><a href="/pages/store.html" aria-current="page">PC Parts &amp; Tools</a><a href="/pages/computers.html">Desktop &amp; Laptop Finder</a><a href="/pages/services.html">Services</a><a href="/pages/blog.html">Blog</a></nav></div></header><main id="main" class="gear-store"><div class="shop-intro"><h1>PC Parts &amp; Tools</h1><p>DJ’s picks for PC repairs, weekend electronics projects, retro gaming and VR. Choose your job below to see which gear fits your setup.</p></div>
+<section class="buying-help" id="store-search" aria-labelledby="store-search-title" hidden>
+<h2 id="store-search-title">Find gear</h2>
+<label for="gear-query">Search DJ’s picks</label>
+<div class="store-search-controls">
+  <input id="gear-query" type="search" maxlength="120" placeholder="Try Raspberry Pi or USB-C">
+  <a id="gear-search-amazon" class="buy" rel="sponsored" hidden>Search Amazon (paid link) ↗</a>
+</div>
+<p class="disclosure">As an Amazon Associate I earn from qualifying purchases.</p>
+<p id="gear-search-status" role="status"></p>
+</section>
 <h2 id="picks">DJ’s picks by job</h2>
 <nav class="gear-types" aria-label="Shop by job"><a href="#maker">Raspberry Pi, M5Stack &amp; gadget accessories</a><a href="#retro-vr">Retro handhelds, Arcade1Up &amp; VR</a>
 <a href="#bench">Repair bench</a>
@@ -223,4 +238,49 @@
 </ul></section>
 <section><h3>iFixit Mako Driver Kit</h3><ul>
 <li><a href="/assets/posts/post2.html">Building a Budget Gaming PC in 2025</a></li>
-</ul></section></div></section></main><footer class="shop-footer"><div class="shell"><a class="brand" href="/">DJ The PC Dude</a><nav aria-label="Footer"><a href="/#contact">Contact DJ</a><a href="/pages/faq.html">FAQ</a><a href="/pages/privacy.html">Privacy</a><a href="/pages/terms.html">Terms</a></nav></div></footer></body></html>
+</ul></section></div></section></main><footer class="shop-footer"><div class="shell"><a class="brand" href="/">DJ The PC Dude</a><nav aria-label="Footer"><a href="/#contact">Contact DJ</a><a href="/pages/faq.html">FAQ</a><a href="/pages/privacy.html">Privacy</a><a href="/pages/terms.html">Terms</a></nav></div></footer><script>
+(() => {
+  const search = document.getElementById('gear-query');
+  const amazon = document.getElementById('gear-search-amazon');
+  const status = document.getElementById('gear-search-status');
+  const normalize = value => value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const departments = Array.from(document.querySelectorAll('.department'), section => ({
+    section,
+    cards: Array.from(section.querySelectorAll('.product'), card => ({
+      card,
+      terms: normalize(card.textContent)
+    }))
+  }));
+
+  function update() {
+    const query = search.value.trim();
+    const words = normalize(query).split(' ').filter(Boolean);
+    let count = 0;
+
+    for (const {section, cards} of departments) {
+      let matchesInSection = 0;
+      for (const {card, terms} of cards) {
+        const matches = words.every(word => terms.includes(word));
+        card.hidden = !matches;
+        matchesInSection += Number(matches);
+      }
+      section.hidden = words.length > 0 && matchesInSection === 0;
+      count += matchesInSection;
+    }
+
+    status.textContent = words.length === 0 ? '' : count === 0 ? 'No matches in DJ’s picks.' :
+      count + (count === 1 ? ' matching pick.' : ' matching picks.');
+    if (query) {
+      amazon.href = 'https://www.amazon.com/s?k=' + encodeURIComponent(query) + '&tag=djaffili-20';
+    } else {
+      amazon.removeAttribute('href');
+    }
+    amazon.hidden = !query;
+  }
+
+  search.addEventListener('input', update);
+  update();
+  document.getElementById('store-search').hidden = false;
+})();
+</script>
+</body></html>

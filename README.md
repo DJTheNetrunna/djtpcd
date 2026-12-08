@@ -6,7 +6,7 @@ A static cyber-terminal style website for DJ The PC Dude.
 
 This site is a public web hub for:
 - PC repair and custom build services
-- pricing and service tiers
+- personalized service quotes
 - blog posts and case studies
 - donation/recycle intake
 - contact and emergency support paths
